@@ -977,9 +977,15 @@ document.querySelectorAll('.video-close-btn').forEach(btn => {
   btn.addEventListener('click', () => stopVideoCard(btn.closest('.video-card')));
 });
 
+// ===== DESKTOP POINTER GUARD =====
+const isDesktopPointer = () =>
+  window.matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)').matches;
+
 // ===== SMOOTH HOVER TILT FOR CARDS =====
-document.querySelectorAll('.timeline-card, .skill-category').forEach(card => {
+const tiltCards = document.querySelectorAll('.timeline-card, .skill-category');
+tiltCards.forEach(card => {
   card.addEventListener('mousemove', (e) => {
+    if (!isDesktopPointer()) return;
     const rect = card.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
@@ -1022,10 +1028,26 @@ if (heroSection && parallaxEls.length > 0) {
   let currentX = 0, currentY = 0;
 
   heroSection.addEventListener('mousemove', (e) => {
+    if (!isDesktopPointer()) return;
     const rect = heroSection.getBoundingClientRect();
     targetX = (e.clientX - rect.left) / rect.width - 0.5;
     targetY = (e.clientY - rect.top) / rect.height - 0.5;
     if (!rafId) rafId = requestAnimationFrame(animateParallax);
+  });
+
+  window.addEventListener('resize', () => {
+    if (!isDesktopPointer()) {
+      targetX = 0;
+      targetY = 0;
+      currentX = 0;
+      currentY = 0;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      parallaxEls.forEach(el => { el.style.transform = ''; });
+      tiltCards.forEach(card => { card.style.transform = ''; });
+    }
   });
 
   heroSection.addEventListener('mouseleave', () => {
